@@ -17504,10 +17504,13 @@ version = "0.1.0"
 dependencies = [
  "file_icons",
  "gpui",
+ "image_viewer",
  "language",
+ "log",
  "multi_buffer",
  "project",
  "ui",
+ "util",
  "workspace",
  "zed_actions",
 ]

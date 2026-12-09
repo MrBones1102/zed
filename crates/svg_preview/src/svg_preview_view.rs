@@ -28,8 +28,9 @@ const MAX_ZOOM: f32 = 64.0;
 const ZOOM_STEP: f32 = 1.1;
 /// Pixels per line for line-based (mouse wheel) scroll deltas.
 const SCROLL_LINE_MULTIPLIER: f32 = 20.0;
-/// The whole-image base layer is rasterized at most this many device pixels on its longest side.
-/// Anything sharper comes from the viewport-sized detail layer.
+/// The whole-image base layer is rasterized just sharp enough for the fitted view, and never
+/// more than this many device pixels on its longest side. Anything sharper comes from the
+/// viewport-sized detail layer.
 const BASE_LAYER_MAX_SIZE: f32 = 2048.0;
 /// Extra area rendered around the visible region of the detail layer, as a fraction of the
 /// visible size on each side, so small pans don't need a re-render.
@@ -675,7 +676,9 @@ impl SvgPreviewView {
         if longest_side <= 0.0 {
             return Vec::new();
         }
-        // Rendered once per parse; zooming never re-renders it.
+        // Rendered once per parse; zooming never re-renders it. Sizing it to the pane rather than
+        // to the maximum matters for SVGs with filters, masks or patterns, whose cost grows with
+        // the pixel count.
         let base_is_current = self
             .base_layer_request
             .is_some_and(|request| request.generation == generation);
@@ -686,7 +689,9 @@ impl SvgPreviewView {
                     origin: point(0.0, 0.0),
                     size: natural_size,
                 },
-                scale: BASE_LAYER_MAX_SIZE / longest_side,
+                scale: Self::fit_to_view_zoom(bounds.size, natural_size)
+                    .map_or(1.0, |fit_zoom| fit_zoom * window_scale)
+                    .min(BASE_LAYER_MAX_SIZE / longest_side),
             });
             self.request_layer(Layer::Base, base_request, parsed.clone(), window, cx);
         }

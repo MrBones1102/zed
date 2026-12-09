@@ -1,0 +1,29 @@
+// Sample user settings for testing the SSH settings entry points.
+// Merge the "ssh_connections" block into %AppData%\Zed\settings.json on a
+// test profile. The hosts are placeholders and do not need to exist for the
+// "open at entry" checks; only the "still connects" check needs a real host.
+{
+  "theme": "One Dark",
+  "ssh_connections": [
+    {
+      "host": "lab-gpu-01.example.edu",
+      "username": "researcher",
+      "port": 22,
+      "nickname": "GPU box",
+      "projects": [{ "paths": ["/home/researcher/project-a"] }]
+    },
+    {
+      "host": "cluster-login.example.edu",
+      "username": "researcher",
+      "args": ["-i", "~/.ssh/id_ed25519"],
+      "projects": []
+    },
+    {
+      // Third entry, to check that index-based jumps land on the right object.
+      "host": "10.0.0.42",
+      "port": 2222,
+      "nickname": "bench"
+    }
+  ],
+  "buffer_font_size": 14
+}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="sans-serif" font-size="14">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .box { fill: #f8fafc; stroke: #334155; stroke-width: 1.5; }
+      .hot { fill: #fee2e2; stroke: #b91c1c; }
+      .edge { fill: none; stroke: #334155; stroke-width: 1.2; marker-end: url(#arrow); }
+      .label { fill: #0f172a; }
+      .small { font-size: 9px; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#ffffff"/>
+  <g id="grid" stroke="#e2e8f0" stroke-width="0.5">
+    <path d="M0 100H1600M0 200H1600M0 300H1600M0 400H1600M0 500H1600M0 600H1600M0 700H1600M0 800H1600M0 900H1600"/>
+    <path d="M100 0V1000M200 0V1000M300 0V1000M400 0V1000M500 0V1000M600 0V1000M700 0V1000M800 0V1000M900 0V1000M1000 0V1000M1100 0V1000M1200 0V1000M1300 0V1000M1400 0V1000M1500 0V1000"/>
+  </g>
+  <g id="nodes">
+    <rect class="box" x="80" y="80" width="200" height="70" rx="8"/><text class="label" x="100" y="120">Raw data (FASTQ)</text>
+    <rect class="box" x="400" y="80" width="200" height="70" rx="8"/><text class="label" x="420" y="120">QC / trimming</text>
+    <rect class="box" x="720" y="80" width="200" height="70" rx="8"/><text class="label" x="740" y="120">Alignment</text>
+    <rect class="box" x="1040" y="80" width="200" height="70" rx="8"/><text class="label" x="1060" y="120">Dedup + sort</text>
+    <rect class="box hot" x="1340" y="80" width="200" height="70" rx="8"/><text class="label" x="1360" y="120">Variant calling</text>
+    <rect class="box" x="400" y="400" width="200" height="70" rx="8"/><text class="label" x="420" y="440">Reference index</text>
+    <rect class="box" x="720" y="400" width="200" height="70" rx="8"/><text class="label" x="740" y="440">Coverage stats</text>
+    <rect class="box" x="1040" y="400" width="200" height="70" rx="8"/><text class="label" x="1060" y="440">Annotation</text>
+    <rect class="box" x="720" y="720" width="200" height="70" rx="8"/><text class="label" x="740" y="760">Report (HTML)</text>
+    <rect class="box hot" x="1340" y="720" width="200" height="70" rx="8"/><text class="label" x="1360" y="760">Figures</text>
+  </g>
+  <g id="edges">
+    <path class="edge" d="M280 115H400"/>
+    <path class="edge" d="M600 115H720"/>
+    <path class="edge" d="M920 115H1040"/>
+    <path class="edge" d="M1240 115H1340"/>
+    <path class="edge" d="M500 400C500 250 820 300 820 150"/>
+    <path class="edge" d="M1140 150C1140 260 820 300 820 400"/>
+    <path class="edge" d="M1440 150C1440 300 1140 300 1140 400"/>
+    <path class="edge" d="M820 470V720"/>
+    <path class="edge" d="M1140 470C1140 600 900 600 870 720"/>
+    <path class="edge" d="M1140 470C1140 600 1440 600 1440 720"/>
+  </g>
+  <g id="footnotes">
+    <text class="small" x="80" y="960">Tiny 9px annotations across the bottom: use these to judge sharpness at 400%+ zoom. Arrowheads and 0.5px grid lines are the other tell.</text>
+    <text class="small" x="80" y="975">Node "Variant calling" and "Figures" are styled through a CSS class in a &lt;style&gt; block (usvg CSS support check).</text>
+  </g>
+</svg>

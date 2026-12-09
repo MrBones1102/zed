@@ -90,7 +90,17 @@
 ## Notes / open items
 
 - `AGENTS.md` (upstream) contains a "HARD RULE" to prepend a review banner to `README.md`
-  whenever source files change. That's aimed at upstream PRs. For the lab fork it would make every
-  sync conflict on `README.md`. Decide with the fork owner before following it on `lab/main`.
+  whenever source files change. That's aimed at upstream PRs. **Decided: the fork does not follow it**
+  (it would make every upstream sync conflict on `README.md`). Revisit only when preparing an
+  upstream PR.
+- Highlight fallback confirmed: `buffer.rs` (~5778) only pushes a highlight when
+  `HighlightMap::get(capture)` is `Some`, so a capture the theme doesn't style is dropped and the
+  text keeps the enclosing `@string` color. Feature 1 must use capture names themes actually style.
+- Windows build needs Windows SDK **10.0.26100** (`webrtc-sys` compiles with
+  `NTDDI_VERSION=NTDDI_WIN11_GE`; SDK 22621 fails with `C2061 ... FILE_INFO_BY_HANDLE_CLASS`).
+  Install component `Microsoft.VisualStudio.Component.Windows11SDK.26100`.
+- Windows build also needs MSVC **14.43+** (VS 2022 17.13+). With 14.42 (17.12) the final link of
+  `zed.exe` fails with `LNK2019 __std_find_end_1 / __std_search_1 / __std_remove_8` from
+  `webrtc_sys`. Built here with 17.14 / MSVC 14.44.35207.
 - Default keymaps already bind image-viewer zoom actions. Check `assets/keymaps/default-*.json`
   for `ImageViewer` context bindings before choosing SVG-preview keys.

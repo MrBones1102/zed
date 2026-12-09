@@ -7,7 +7,7 @@ Fixtures live in `fixtures/` (run `python fixtures/svg/make_large.py` once for t
 
 | Date | Base | Platform | Result | Notes |
 | --- | --- | --- | --- | --- |
-| 2026-12-09 | `v1.29.2` | Windows 10 19045, VS 2022 17.14 (MSVC 14.44), SDK 26100 | `cargo build` passes | Debug build. Bundled conpty/OpenConsole copy warnings; falls back to system conpty. Launch check pending. |
+| 2026-12-09 | `v1.29.2` | Windows 10 19045, VS 2022 17.14 (MSVC 14.44), SDK 26100 | `cargo build` passes | Debug build. Bundled conpty/OpenConsole copy warnings; falls back to system conpty. Launches with `--user-data-dir` (isolated settings). |
 
 ## Feature 1: f-string highlighting (`feat/fstring-highlight`)
 

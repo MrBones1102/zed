@@ -13,8 +13,10 @@ Fixtures live in `fixtures/` (run `python fixtures/svg/make_large.py` once for t
 
 | Date | Base | Check | Result | Notes |
 | --- | --- | --- | --- | --- |
-| | | `fixtures/fstrings.py`: each interpolation's expression highlighted, literal text in string color | | |
-| | | Plain, raw and byte strings unchanged (before/after diff on a real Python project) | | |
+| 2026-12-09 | `v1.29.2` | Baseline: expressions inside `{}` already highlighted; `!r`, `=`, format specs in plain text color; `{{ }}` and prefix in string color | Gap confirmed | One Dark. Expression highlighting needed no change. |
+| 2026-12-09 | `v1.29.2` | `fixtures/fstrings.py`: `!r`, `=`, format specs in `string.special`; `{{ }}` in `string.escape`; expressions and braces unchanged | Pass | One Dark, pixel-count comparison of before/after screenshots. |
+| | | Plain, raw and byte strings unchanged (before/after on a real Python project) | Pending | Rules only match f-string nodes; still check on real code. |
+| — | — | `f`/`rf` prefix colored separately | Not done | Grammar puts prefix and quote in one `string_start` token; needs a grammar change. |
 
 ## Feature 2: SSH settings entry points (`feat/ssh-settings-entry`)
 

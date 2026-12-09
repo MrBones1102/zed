@@ -4,10 +4,11 @@ use std::time::Duration;
 
 use file_icons::FileIcons;
 use gpui::{
-    AnyElement, App, Bounds, Context, Element, ElementId, Entity, EventEmitter, FocusHandle,
-    Focusable, GlobalElementId, InspectorElementId, IntoElement, LayoutId, ObjectFit,
-    ParentElement, ParsedSvg, Pixels, Point, Render, RenderImage, Size, Style, Styled, StyledImage,
-    Subscription, Task, WeakEntity, Window, div, img, point, px, size,
+    AnyElement, App, Bounds, Context, CursorStyle, DispatchPhase, Element, ElementId, Entity,
+    EventEmitter, FocusHandle, Focusable, GlobalElementId, InspectorElementId, IntoElement,
+    LayoutId, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, ParentElement,
+    ParsedSvg, PinchEvent, Pixels, Point, Render, RenderImage, ScrollDelta, ScrollEvent, Size,
+    Style, Styled, StyledImage, Subscription, Task, WeakEntity, Window, div, img, point, px, size,
 };
 use image_viewer::{FitToView, ResetZoom, ZoomIn, ZoomOut, ZoomToActualSize};
 use language::{Buffer, BufferEvent};
@@ -25,6 +26,8 @@ use crate::{OpenFollowingPreview, OpenPreview, OpenPreviewToTheSide};
 const MIN_ZOOM: f32 = 0.01;
 const MAX_ZOOM: f32 = 64.0;
 const ZOOM_STEP: f32 = 1.1;
+/// Pixels per line for line-based (mouse wheel) scroll deltas.
+const SCROLL_LINE_MULTIPLIER: f32 = 20.0;
 /// The whole-image base layer is rasterized at most this many device pixels on its longest side.
 /// Anything sharper comes from the viewport-sized detail layer.
 const BASE_LAYER_MAX_SIZE: f32 = 2048.0;
@@ -49,6 +52,8 @@ pub struct SvgPreviewView {
     detail_layer_request: Option<LayerRequest>,
     zoom_level: f32,
     pan_offset: Point<Pixels>,
+    /// Set while dragging to pan.
+    last_mouse_position: Option<Point<Pixels>>,
     container_bounds: Option<Bounds<Pixels>>,
     needs_initial_fit: bool,
     _parse_task: Task<()>,
@@ -144,6 +149,7 @@ impl SvgPreviewView {
                 detail_layer_request: None,
                 zoom_level: 1.0,
                 pan_offset: Point::default(),
+                last_mouse_position: None,
                 container_bounds: None,
                 needs_initial_fit: true,
                 _parse_task: Task::ready(()),
@@ -372,6 +378,79 @@ impl SvgPreviewView {
             self.pan_offset = Point::default();
             cx.notify();
         }
+    }
+
+    fn is_dragging(&self) -> bool {
+        self.last_mouse_position.is_some()
+    }
+
+    /// Ctrl/Cmd + wheel zooms around the cursor; a plain wheel or trackpad scroll pans.
+    fn handle_scroll_wheel(
+        &mut self,
+        event: &ScrollEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if event.modifiers.control || event.modifiers.platform {
+            let delta: f32 = match event.delta {
+                ScrollDelta::Pixels(pixels) => pixels.y.into(),
+                ScrollDelta::Lines(lines) => lines.y * SCROLL_LINE_MULTIPLIER,
+            };
+            let zoom_factor = if delta > 0.0 {
+                1.0 + delta.abs() * 0.01
+            } else {
+                1.0 / (1.0 + delta.abs() * 0.01)
+            };
+            self.set_zoom(self.zoom_level * zoom_factor, Some(event.position), cx);
+        } else {
+            let delta = match event.delta {
+                ScrollDelta::Pixels(pixels) => pixels,
+                ScrollDelta::Lines(lines) => lines.map(|line| px(line * SCROLL_LINE_MULTIPLIER)),
+            };
+            self.pan_offset += delta;
+            cx.notify();
+        }
+    }
+
+    fn handle_mouse_down(
+        &mut self,
+        event: &MouseDownEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.last_mouse_position = Some(event.position);
+        cx.notify();
+    }
+
+    fn handle_mouse_up(
+        &mut self,
+        _event: &MouseUpEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.last_mouse_position = None;
+        cx.notify();
+    }
+
+    fn handle_mouse_move(
+        &mut self,
+        event: &MouseMoveEvent,
+        _window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(last_position) = self.last_mouse_position {
+            self.pan_offset += event.position - last_position;
+            self.last_mouse_position = Some(event.position);
+            cx.notify();
+        }
+    }
+
+    fn handle_pinch(&mut self, event: &PinchEvent, _window: &mut Window, cx: &mut Context<Self>) {
+        self.set_zoom(
+            self.zoom_level * (1.0 + event.delta),
+            Some(event.position),
+            cx,
+        );
     }
 
     pub fn open_for_project_path(
@@ -768,9 +847,26 @@ impl Element for SvgContentElement {
         window: &mut Window,
         cx: &mut App,
     ) {
-        if let Some(mut content) = prepaint.take() {
-            content.paint(window, cx);
+        let Some(mut content) = prepaint.take() else {
+            return;
+        };
+
+        // End a drag even if the button is released outside the preview.
+        if self.view.read(cx).is_dragging() {
+            let view = self.view.downgrade();
+            window.on_mouse_event(move |_event: &MouseUpEvent, phase, _window, cx| {
+                if phase == DispatchPhase::Bubble
+                    && let Some(view) = view.upgrade()
+                {
+                    view.update(cx, |view, cx| {
+                        view.last_mouse_position = None;
+                        cx.notify();
+                    });
+                }
+            });
         }
+
+        content.paint(window, cx);
     }
 }
 
@@ -839,6 +935,18 @@ impl Render for SvgPreviewView {
             .on_action(cx.listener(Self::reset_zoom))
             .on_action(cx.listener(Self::fit_to_view))
             .on_action(cx.listener(Self::zoom_to_actual_size))
+            .on_scroll(cx.listener(Self::handle_scroll_wheel))
+            .on_pinch(cx.listener(Self::handle_pinch))
+            .on_mouse_down(MouseButton::Left, cx.listener(Self::handle_mouse_down))
+            .on_mouse_down(MouseButton::Middle, cx.listener(Self::handle_mouse_down))
+            .on_mouse_up(MouseButton::Left, cx.listener(Self::handle_mouse_up))
+            .on_mouse_up(MouseButton::Middle, cx.listener(Self::handle_mouse_up))
+            .on_mouse_move(cx.listener(Self::handle_mouse_move))
+            .cursor(if self.is_dragging() {
+                CursorStyle::ClosedHand
+            } else {
+                CursorStyle::OpenHand
+            })
             .relative()
             .size_full()
             .overflow_hidden()

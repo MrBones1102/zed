@@ -1,5 +1,5 @@
 use crate::{
-    AssetSource, DevicePixels, IsZero, RenderImage, Result, SharedString, Size,
+    AssetSource, Bounds, DevicePixels, IsZero, RenderImage, Result, SharedString, Size,
     swap_rgba_pa_to_bgra,
 };
 use image::Frame;
@@ -101,6 +101,14 @@ pub struct SvgRenderer {
 /// to paths, so callers that need to rasterize the same SVG at multiple
 /// scales should retain this value to avoid re-paying the parse cost.
 pub struct ParsedSvg(usvg::Tree);
+
+impl ParsedSvg {
+    /// The SVG's natural size, in SVG user units (CSS pixels).
+    pub fn size(&self) -> Size<f32> {
+        let svg_size = self.0.size();
+        Size::new(svg_size.width(), svg_size.height())
+    }
+}
 
 /// The size in which to rasterize the SVG.
 #[derive(Clone, Copy)]
@@ -216,6 +224,48 @@ impl SvgRenderer {
         let mut image = RenderImage::new(SmallVec::from_const([Frame::new(buffer)]));
         image.scale_factor = image_scale_factor;
         Ok(Arc::new(image))
+    }
+
+    /// Rasterizes only `region` (in SVG user units) of a parsed SVG, at `scale` device pixels
+    /// per user unit. The output is about `region.size * scale` pixels regardless of the SVG's
+    /// overall size, so a zoomed-in view can stay sharp without hitting the full-image size cap.
+    /// The returned image has a scale factor of 1.0.
+    pub fn render_parsed_region(
+        &self,
+        svg: &ParsedSvg,
+        region: Bounds<f32>,
+        scale: f32,
+    ) -> Result<Arc<RenderImage>, usvg::Error> {
+        const MAX_SIZE: f32 = 8192.0;
+
+        let width = (region.size.width * scale).ceil();
+        let height = (region.size.height * scale).ceil();
+        if !(width >= 1.0 && height >= 1.0 && width <= MAX_SIZE && height <= MAX_SIZE) {
+            return Err(usvg::Error::InvalidSize);
+        }
+
+        let mut pixmap =
+            Pixmap::new(width as u32, height as u32).ok_or(usvg::Error::InvalidSize)?;
+        let transform = resvg::tiny_skia::Transform::from_row(
+            scale,
+            0.0,
+            0.0,
+            scale,
+            -region.origin.x * scale,
+            -region.origin.y * scale,
+        );
+        resvg::render(&svg.0, transform, &mut pixmap.as_mut());
+
+        let (width, height) = (pixmap.width(), pixmap.height());
+        let mut buffer = image::ImageBuffer::from_raw(width, height, pixmap.take())
+            .ok_or(usvg::Error::InvalidSize)?;
+        for pixel in buffer.chunks_exact_mut(4) {
+            swap_rgba_pa_to_bgra(pixel);
+        }
+
+        Ok(Arc::new(RenderImage::new(SmallVec::from_const([
+            Frame::new(buffer),
+        ]))))
     }
 
     /// Renders the given bytes into an image buffer.

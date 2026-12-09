@@ -175,6 +175,22 @@
   "{" @punctuation.special
   "}" @punctuation.special) @embedded
 
+; f-string replacement-field parts, matching VS Code's `storage.type.format` and
+; `constant.character.escape` scopes. Themes without `string.special.format` fall back to
+; `string.special`.
+(interpolation
+  "=" @string.special.format)
+
+(type_conversion) @string.special.format
+
+(format_specifier) @string.special.format
+
+(format_expression
+  "{" @punctuation.special
+  "}" @punctuation.special) @embedded
+
+(escape_interpolation) @string.escape
+
 ; Docstrings.
 ([
   (expression_statement

@@ -60,6 +60,7 @@ New-Item -ItemType Directory -Force "$staging\bin" | Out-Null
 Copy-Item 'target\release\zed.exe' "$staging\Zed.exe"
 Copy-Item 'target\release\cli.exe' "$staging\bin\zed.exe"
 Copy-Item 'LAB_BASE.md' "$staging\LAB_BASE.md"
+Copy-Item 'script\lab-register.ps1' "$staging\lab-register.ps1"
 Compress-Archive -Path "$staging\*" -DestinationPath $zip -Force
 Write-Output "Packaged $zip ($([math]::Round((Get-Item $zip).Length / 1MB)) MB)"
 

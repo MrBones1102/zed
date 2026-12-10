@@ -212,3 +212,16 @@ check this page for new versions.
 
 This tags the current `lab/main` commit and creates the release on GitHub with the zip
 attached. The fork is public, so anyone can see and download the release.
+
+### 5. macOS build
+
+After publishing, ask a lab member with a Mac to follow `MAC_BUILD.md` for the new tag.
+They build from `lab/main` (the script checks the code matches the tag) and send you the
+DMG. Attach it to the release:
+
+```powershell
+& "C:\Program Files\GitHub CLI\gh.exe" release upload lab-vX.Y.Z-1 <path to the .dmg> --repo MrBones1102/zed
+```
+
+Then edit the release notes on GitHub to add the Mac install steps (from `MAC_BUILD.md`,
+section 4: drag to Applications, then "Open Anyway").

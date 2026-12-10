@@ -140,3 +140,69 @@ git push
 
 If the checks pass and the lab should get this version, follow "Making a lab release"
 below.
+
+## Making a lab release
+
+Lab releases are built from `lab/main` after a sync whose checks passed. They're tagged
+`lab-v<upstream version>-<n>`, where `<n>` starts at 1 and goes up if the lab releases
+again on the same upstream version (for example `lab-v1.32.0-1`, then `lab-v1.32.0-2`).
+
+The build is a **preview-channel** build with **auto-update turned off**:
+
+- It runs side by side with official Zed and keeps its own recent-projects history, but
+  shares settings, keybindings, themes and extensions with it.
+- It never updates itself. Without this, it would eventually install official Zed over
+  itself and lose the lab features. Coworkers get new versions from the fork's Releases
+  page instead.
+
+### 1. Build and package
+
+In a normal PowerShell window, from the repo root (close any running Zed build first):
+
+```powershell
+.\script\lab-release.ps1 -Tag lab-vX.Y.Z-1
+```
+
+This takes 30 minutes or more. It produces
+`target\lab-release\zed-lab-vX.Y.Z-1-windows-x64.zip`.
+
+### 2. Smoke-test the zip
+
+Unzip it somewhere outside the repo and run `Zed.exe`. Check:
+
+- Zed menu > About Zed says "Zed Preview" and the expected version.
+- Zed menu > Check for Updates shows the "lab build" message instead of updating.
+- An f-string in a Python file and an SVG preview look right.
+- If you use SSH remoting: connect to one server (the first connection downloads Zed's
+  matching server program onto it).
+
+### 3. Write the release notes
+
+Create `target\lab-release\notes-lab-vX.Y.Z-1.md`. A template:
+
+```markdown
+Lab build of Zed, based on upstream vX.Y.Z.
+
+## Lab features
+- Python f-strings: `!r`, `=`, format specs and `{{ }}` get their own colors.
+- SVG preview: Ctrl+wheel or the zoom bar to zoom, drag or scroll to pan, stays sharp when zoomed in.
+
+## Install
+1. Download `zed-lab-vX.Y.Z-1-windows-x64.zip` below and unzip it anywhere you like
+   (for example `%LOCALAPPDATA%\Programs\Zed Lab`).
+2. Run `Zed.exe`. Windows may warn that the app is unrecognized because it isn't signed:
+   choose "More info" > "Run anyway".
+3. Optional: add the `bin` folder to your PATH to open files with `zed` from a terminal.
+
+It runs alongside official Zed and uses the same settings. It does not update itself:
+check this page for new versions.
+```
+
+### 4. Publish
+
+```powershell
+.\script\lab-release.ps1 -Tag lab-vX.Y.Z-1 -SkipBuild -Publish
+```
+
+This tags the current `lab/main` commit and creates the release on GitHub with the zip
+attached. The fork is public, so anyone can see and download the release.

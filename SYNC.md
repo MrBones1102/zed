@@ -176,7 +176,8 @@ This takes 30 minutes or more. It produces
 Unzip it somewhere outside the repo and run `Zed.exe`. Check:
 
 - Zed menu > About Zed says "Zed Preview" and the expected version.
-- Zed menu > Check for Updates shows the "lab build" message instead of updating.
+- Zed menu > Check for Updates does nothing. It should show a "lab build" message, but on
+  Windows upstream closes that dialog immediately (see `CHECKS.md`). It must not update.
 - An f-string in a Python file and an SVG preview look right.
 - If you use SSH remoting: connect to one server (the first connection downloads Zed's
   matching server program onto it).

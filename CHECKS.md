@@ -36,3 +36,18 @@ Fixtures live in `fixtures/` (run `python fixtures/svg/make_large.py` once for t
 | 2026-12-10 | `v1.29.2` | Zoom bar, shortcuts, fit-to-view | Pass | Controls confirmed working on `diagram.svg`. |
 | 2026-12-10 | `v1.29.2` | Fit-to-window shows the whole image again | Pass | Fit-to-view also scales small SVGs up; the initial view does not (matches the image viewer). |
 | | | PNG/JPEG in the image viewer behave as before | Pending | Image viewer code is unchanged; still check. |
+
+## Sync to `v1.32.0` and release `lab-v1.32.0-1`
+
+Checked on the release build (preview channel, auto-update off), from the packaged zip.
+
+| Date | Base | Check | Result | Notes |
+| --- | --- | --- | --- | --- |
+| 2026-12-10 | `v1.32.0` | Release build and package | Pass | 34 min build; zip 127 MB. CLI reports `Zed preview`. |
+| 2026-12-10 | `v1.32.0` | About Zed shows Zed Preview | Pass | |
+| 2026-12-10 | `v1.32.0` | Auto-update can't replace the lab build | Pass | `ZED_UPDATE_EXPLANATION` compiled in, so background update polling is skipped. |
+| 2026-12-10 | `v1.32.0` | Check for Updates shows the lab message | Fail (upstream bug, not fixed) | The dialog closes immediately on Windows: `auto_update::check` drops the prompt's receiver, and the Windows dialog closes when its receiver is dropped. Harmless; noted in the release notes. |
+| 2026-12-10 | `v1.32.0` | `fixtures/fstrings.py` colors | Pass | |
+| 2026-12-10 | `v1.32.0` | SVG zoom, pan, fit-to-view, sharpness | Pass | |
+| | `v1.32.0` | SSH connect with the release build | Pending | Preview-channel remote server for 1.32.0 confirmed available from zed.dev. |
+| | `v1.32.0` | PNG/JPEG in the image viewer behave as before | Pending | |

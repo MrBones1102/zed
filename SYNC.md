@@ -4,7 +4,7 @@ Run this when Zed publishes a new stable release (roughly weekly), or before cut
 lab release. Allow an afternoon. If a sync takes longer than that, the lab patches have
 drifted too far: stop and make them smaller before continuing.
 
-All commands run in Git Bash from the repo root (`C:\Users\James\Documents\GitHub\zed`).
+All commands run in Git Bash from the repo root (`E:\GitHub\zed`).
 Build commands run in PowerShell (see step 6).
 
 ## Branches
@@ -100,11 +100,16 @@ In PowerShell:
 $vs="C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools"
 Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
 Enter-VsDevShell -VsInstallPath $vs -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
-cd C:\Users\James\Documents\GitHub\zed
+cd E:\GitHub\zed
 cargo build
 ```
 
 Close any running test build first, or the build fails with "Access is denied" on `zed.exe`.
+
+Before building, delete Rust's incremental-compile cache, `target\debug\incremental`. It
+only speeds up rebuilds, but it keeps stale entries from every version you've built, and
+after a few syncs it can grow past 50 GB. The build after deleting it takes about as long
+as a first build.
 
 If the build fails on something unrelated to the lab changes, check
 `docs/src/development/windows.md`: upstream sometimes raises the required Visual Studio or

@@ -30,7 +30,9 @@ Fixtures live in `fixtures/` (run `python fixtures/svg/make_large.py` once for t
 
 | Date | Base | Check | Result | Notes |
 | --- | --- | --- | --- | --- |
-| | | `icon-simple.svg` at ≥ 800%: edges sharp | | |
-| | | `diagram.svg` and `large-map.svg`: zoom and pan responsive | | re-render times: |
-| | | Fit-to-window restores the original view exactly | | |
-| | | PNG/JPEG in the image viewer behave as before | | |
+| | | `icon-simple.svg` at ≥ 800%: edges sharp | Pending | Not separately confirmed yet. |
+| 2026-12-10 | `v1.29.2` | `diagram.svg` and `large-map.svg`: zoom and pan responsive | Pass | Debug build. `diagram.svg` re-renders in about 1 s; `large-map.svg` a little slower but usable. |
+| 2026-12-10 | `v1.29.2` | `gradients-text.svg` (filter, mask, pattern): load and re-render | Pass after fix | First build took several seconds and spun up fans. Fixed by optimizing tiny-skia in dev builds and sizing the base layer to the pane. Benchmark of the same renders, before → after: base 5.6 s → 0.2 s, 1000% detail 4.5 s → 0.24 s (release: 0.15 s). |
+| 2026-12-10 | `v1.29.2` | Zoom bar, shortcuts, fit-to-view | Pass | Controls confirmed working on `diagram.svg`. |
+| | | Fit-to-window restores the original view exactly | Pending | Fit-to-view also scales small SVGs up; the initial view does not (matches the image viewer). |
+| | | PNG/JPEG in the image viewer behave as before | Pending | Image viewer code is unchanged; still check. |
